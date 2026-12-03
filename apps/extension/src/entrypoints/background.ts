@@ -11,7 +11,9 @@ export default defineBackground(() => {
     });
   }
 
-  browser.action.onClicked.addListener(handleActionClick);
+  // Firefox builds are MV2, where the toolbar API is `browserAction`, not `action`
+  const actionApi = browser.action ?? browser.browserAction;
+  actionApi.onClicked.addListener(handleActionClick);
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
     if (reason !== "install") return;

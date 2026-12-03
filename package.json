@@ -6,6 +6,7 @@
     "dev:web": "pnpm --filter ./apps/web dev",
     "build": "pnpm -r build",
     "zip": "pnpm --filter ./apps/extension zip",
+    "zip:all": "pnpm --filter ./apps/extension zip:all",
     "check": "pnpm --filter ./apps/extension check",
     "lint": "pnpm -r lint",
     "checkall": "pnpm check && pnpm lint && pnpm build"

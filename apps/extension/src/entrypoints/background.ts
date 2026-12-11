@@ -1,7 +1,13 @@
 import { browser, defineBackground } from "#imports";
 import type { Browser } from "wxt/browser";
 
+const UNINSTALL_SURVEY_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLScaYTj3FI9dw6_eNNsnN2oJi1RaJaZ52YC3epnJVJWKeHbsaA/viewform";
+
 export default defineBackground(() => {
+  // Set on every startup, not just on install, so existing users get it after updating
+  browser.runtime.setUninstallURL(UNINSTALL_SURVEY_URL);
+
   async function handleActionClick(tab: Browser.tabs.Tab) {
     const tabId = tab.id;
     if (!tabId) return;

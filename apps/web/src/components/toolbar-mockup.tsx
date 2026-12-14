@@ -183,13 +183,15 @@ const RING_SEGMENT_COUNT = 60;
 const RING_RADIUS = 12.5; // 28px ring (36px slot minus 4px padding), 3px thick
 const RING_THICKNESS = 3;
 const SWATCH_RADIUS = RING_RADIUS - RING_THICKNESS / 2;
+// For demos that draw their own animated color over the swatch
+export const TOOLBAR_SWATCH_RADIUS = SWATCH_RADIUS;
 
 const COLOR_SLOT_INDEX = TOOLBAR_SLOTS.findIndex(
   (slot) => slot.kind === "color"
 );
 
 // Center of the color swatch, in toolbar pixels
-function getToolbarSwatchCenter(orientation: ToolbarOrientation) {
+export function getToolbarSwatchCenter(orientation: ToolbarOrientation) {
   return toPoint(
     orientation,
     SLOT_OFFSETS[COLOR_SLOT_INDEX] + BUTTON_SIZE / 2,

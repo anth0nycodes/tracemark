@@ -10,7 +10,6 @@ import {
   PencilBrush,
   Point,
   Rect,
-  Textbox,
   Triangle,
   type FabricObject,
   type TPointerEvent,
@@ -28,6 +27,7 @@ import { useLinePopover } from "@/context/toolbar/line-popover/use-line-popover"
 import { usePencilPopover } from "@/context/toolbar/pencil-popover/use-pencil-popover";
 import { useTextPopover } from "@/context/toolbar/text-popover/use-text-popover";
 import { ArrowLine } from "@/lib/arrow-line";
+import { AutoWidthTextbox } from "@/lib/auto-width-textbox";
 import { getCanvasCoordinates } from "@/lib/helpers";
 import {
   applySelectionStyles,
@@ -40,7 +40,6 @@ const HIGHLIGHTER_ALPHA = 0.4;
 const CANVAS_LAG_WARNING_HEIGHT = 16250;
 const CANVAS_HEIGHT_INCREMENT_AMOUNT = 500;
 const LINE_STROKE_WIDTH = 4;
-const TEXTBOX_DEFAULT_WIDTH = 500;
 let hasAlertedLagWarning = false;
 
 function alertLagWarning() {
@@ -489,18 +488,20 @@ export function Canvas({
           if (activeObject instanceof IText && activeObject.isEditing) return;
 
           const { x, y } = getCanvasCoordinates(fc, e.e);
-          // Textbox (an IText subclass) wraps at a fixed width, so it can be
-          // resized from the side handles and alignment has room to show
-          const textObject = new Textbox("", {
-            left: x,
-            top: y,
-            width: TEXTBOX_DEFAULT_WIDTH,
+          const textObject = new AutoWidthTextbox("", {
             fontFamily: "Arial",
             fill: color,
             hasControls: false,
             textAlign: textAlignment,
             excludeFromExport: true,
           });
+          // Fabric positions objects by their center, so place the aligned
+          // edge on the click instead to make the caret appear at the pointer
+          textObject.setPositionByOrigin(
+            new Point(x, y),
+            textAlignment,
+            "center"
+          );
 
           textObject.on("editing:exited", () => {
             fc.off({

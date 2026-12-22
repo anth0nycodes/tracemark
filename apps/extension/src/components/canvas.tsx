@@ -391,7 +391,15 @@ export function Canvas({
   useEffect(() => {
     const fc = fcRef.current;
     if (!fc) return;
-    fc.skipTargetFind = currentTool !== "Select";
+    const currentActiveObject = fc.getActiveObject();
+    const isTypingWithTextTool =
+      currentTool === "Text" &&
+      currentActiveObject instanceof IText &&
+      currentActiveObject.isEditing;
+    // Text being typed has to stay clickable, or clicks meant to move the
+    // caret count as clicking away and end editing. Checked here too because
+    // this effect re-runs mid-typing, e.g. when the color changes
+    fc.skipTargetFind = currentTool !== "Select" && !isTypingWithTextTool;
     fc.selection = currentTool === "Select";
 
     // Hidden counts as pass-through too: the shadow container spans the whole
@@ -519,7 +527,9 @@ export function Canvas({
 
             // we use requestAnimationFrame here because Fabric internally clears the active object AFTER the editing:exited event is fired, so without it, it wouldn't actually set the text to be the active object because it would be cleared immediately
             requestAnimationFrame(() => {
-              fc.setActiveObject(textObject);
+              // Clicking another object ends editing by selecting that object,
+              // so don't steal the selection back
+              if (!fc.getActiveObject()) fc.setActiveObject(textObject);
             });
             setCurrentTool("Select");
           });
@@ -530,6 +540,8 @@ export function Canvas({
           // we use requestAnimationFrame here to defer enterEditing until after the canvas has fully processed the newly added object, otherwise the cursor won't blink
           requestAnimationFrame(() => {
             textObject.enterEditing();
+            // let clicks reach the text so they can move the caret
+            fc.skipTargetFind = false;
           });
         };
 
